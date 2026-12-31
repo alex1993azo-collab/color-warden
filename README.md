@@ -100,7 +100,7 @@ python3 -m http.server 8080
 
 ## Credits & licences
 
-- **Game:** created by Azou (`@azou3`), 2026. Built with the help of AI tools.
+- **Game:** created by Azou, 2026. Built with the help of AI tools.
 - **Code & original assets:** [MIT License](LICENSE).
 - **Fonts:** [Cairo](https://fonts.google.com/specimen/Cairo) and [Orbitron](https://fonts.google.com/specimen/Orbitron), SIL Open Font License 1.1 — licence texts in [`fonts/OFL-Cairo.txt`](fonts/OFL-Cairo.txt) and [`fonts/OFL-Orbitron.txt`](fonts/OFL-Orbitron.txt).
 - **Audio:** entirely synthesised at runtime (original work); no recorded or third-party audio.
