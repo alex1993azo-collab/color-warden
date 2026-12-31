@@ -14,8 +14,8 @@
 2. Switch your shield to the matching colour before the wave hits the core.
    - **Touch / mouse:** tap or click the four sigil buttons.
    - **Keyboard:** `1` `2` `3` `4` pick a colour, `Space` or `←` `→` cycles, `E` / `Shift` = Spectrum Pulse, `P` / `Esc` = pause.
-3. **Parry** = +10 · **Perfect Parry** (switch within 0.30 s before impact) = +25 · **streak ×2 / ×3 / ×5** at 8 / 16 / 24 consecutive parries · **×2** while the Pulse is active.
-4. A mistake costs one of **3 hearts**, breaks the streak and resets your Pulse charge.
+3. **Parry** = +10 · **Perfect Parry** (switch within 0.42 s before impact) = +25 · **streak ×2 / ×3 / ×5** at 8 / 16 / 24 consecutive parries · **×2** while the Pulse is active.
+4. A mistake costs one of **5 hearts**, breaks the streak and resets your Pulse charge. A colour switch made within **0.12 s after impact** still counts as a Parry, and entering **Stage 2 or Stage 3** below full hearts restores **+1 heart** (max 5).
 
 ### Colours & sigils (colour-blind friendly)
 
@@ -32,15 +32,15 @@ Every colour has its own shape, luminance, timbre and harmony — you never need
 
 | Stage | Time | What happens |
 |---|---|---|
-| **1 · Awakening** | 0:00–0:45 | Single waves every 1.4 s, 3 colours, calm pace. |
-| **2 · Tempest** | 0:45–1:40 | Green ★ unlocks. Twin waves from two sides. **Decoy waves** flash a warning halo/flicker and shift colour once mid-flight. |
-| **3 · The Core** | 1:40–2:30 | Rapid triple patterns, +20% speed, 3 s breathers every 20 s. |
-| **Final Wave** | 2:30 | A giant sigil that changes colour every second — match it at the moment of impact to win (+500). Then optionally continue into **Endless** mode. |
+| **1 · Awakening** | 0:00–0:45 | Single waves every 1.85 s, 3 colours, calm pace. |
+| **2 · Tempest** | 0:45–1:40 | Green ★ unlocks. Twin waves from two sides. **Decoy waves** flash a warning halo/flicker and shift colour once mid-flight, 0.78 s before impact. Pace 1.32 s → 1.00 s. |
+| **3 · The Core** | 1:40–2:30 | Rapid triple patterns (0.55–0.62 s apart), +20% speed, 3 s breathers every 20 s. |
+| **Final Wave** | 2:30 | A giant sigil that changes colour every 1.25 s — match it at the moment of impact to win (+500). Then optionally continue into **Endless** mode. |
 
 ### Spectrum Pulse (نبضة الطيف)
 
 - Unlocks at **1:00**; **once per stage**.
-- Charges with **12 consecutive parries** without a mistake — a **Perfect Parry adds +2**.
+- Charges with **10 consecutive parries** without a mistake — a **Perfect Parry adds +2**.
 - On use: wipes every wave on screen, **delays incoming waves by 2 s**, grants a 2 s freeze-shield, and gives **×2 score for 6 s**.
 - The Final Wave is immune to being wiped (you must parry it), but Pulse's ×2 still applies to the +500 bonus.
 

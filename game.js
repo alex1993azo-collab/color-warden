@@ -4,20 +4,24 @@
 
    Design (merged with Muse's game-design brief, 2026-12-31):
      · 4 sigils / colours: Blue●, Red▲, Yellow◆, Green★ (Green unlocks in Stage 2)
-     · Stage 1  AWAKENING  (0:00–0:45)  single waves every 1.4 s, calm pace
+     · 5 starting hearts · entering Stage 2 or 3 restores +1 heart if below max
+     · Stage 1  AWAKENING  (0:00–0:45)  single waves every 1.85 s, calm pace
      · Stage 2  TEMPEST    (0:45–1:40)  4th colour, twin waves, decoys that shift
-                                        hue mid-flight, pace 1.0 s → 0.8 s
+                                        hue mid-flight, pace 1.32 s → 1.00 s
      · Stage 3  THE CORE   (1:40–2:30)  rapid triple patterns, +20% speed,
                                         3 s breathers every 20 s
-     · Final Wave at 2:30   a huge sigil that changes colour every second —
+     · Final Wave at 2:30   a huge sigil that changes colour every 1.25 s —
                             match it at impact to WIN (+500). Optional Endless
                             mode continues after victory.
-     · Spectrum Pulse       charged by 12 consecutive parries (Perfect = +2),
+     · Spectrum Pulse       charged by 10 consecutive parries (Perfect = +2),
                             clears the screen, delays incoming waves by 2 s,
                             grants ×2 score for 6 s, once per stage, from 1:00.
      · Scoring              +10 parry · +25 Perfect Parry · streak ×2/×3/×5
                             at 8 / 16 / 24 consecutive parries · mistake =
                             lose a heart and break the streak.
+     · Rebalance (2026-12-31, after Azou's playtest "too hard") — every wave
+       travels ~25% slower, arrivals ~25–30% calmer, Perfect Parry window
+       0.30 s → 0.42 s, 0.12 s shield-edge grace for a late colour switch, 5 hearts.
    ========================================================================== */
 
 (function () {
@@ -34,9 +38,14 @@
   const pick = (arr) => arr[(Math.random() * arr.length) | 0];
   const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
 
-  const PERFECT_WINDOW = 0.30;   // seconds before impact for a Perfect Parry
-  const MAX_HEARTS = 3;
-  const PULSE_MAX = 12;          // consecutive parry-charge needed for Spectrum Pulse
+  const PERFECT_WINDOW = 0.42;   // seconds before impact for a Perfect Parry (was 0.30)
+  const SHIELD_GRACE = 0.12;     // seconds after impact a late colour switch is still forgiven
+  const MAX_HEARTS = 5;          // was 3
+  const STAGE_HEAL = 1;          // hearts restored on entering Stage 2 / Stage 3 (if below max)
+  const PULSE_MAX = 10;          // consecutive parry-charge needed for Spectrum Pulse (was 12)
+  const DECOY_REACT = 0.78;      // seconds of flight left when a decoy shifts colour (was ~0.5)
+  const DECOY_WARN_LEAD = 0.34;  // warning flicker begins this long before the decoy shift
+  const FINAL_SWITCH_EVERY = 1.25; // seconds per colour step in the Final Wave (was 1.0)
   const PULSE_DURATION = 6.0;    // ×2 score window after a pulse
   const PULSE_FREEZE = 2.0;      // incoming waves are delayed by 2 s
   const PULSE_UNLOCK_AT = 60;    // ability becomes available at 1:00
@@ -135,6 +144,7 @@
       pulseUnlockedToast: 'نبضة الطيف متاحة الآن — اشحنها بصدّ متواصل!',
       pulseReadyToast: 'نبضة الطيف جاهزة! اضغط E أو Shift',
       pulseFired: 'نبضة الطيف!',
+      heartRestored: 'قلب إضافي +1 ♥',
       breathe: 'استراحة قصيرة… خذ نفسًا',
       greenUnlocked: 'انفتح اللون الأخضر ★',
       perfect: 'مثالي!',
@@ -210,6 +220,7 @@
       pulseUnlockedToast: 'Spectrum Pulse unlocked — charge it with consecutive parries!',
       pulseReadyToast: 'Spectrum Pulse ready! Press E or Shift',
       pulseFired: 'Spectrum Pulse!',
+      heartRestored: 'Heart restored +1 ♥',
       breathe: 'Short breather… take a breath',
       greenUnlocked: 'Green ★ unlocked',
       perfect: 'Perfect!',
@@ -605,6 +616,11 @@
         this._tone(f, { type: 'sine', dur: 0.45, vol: 0.1, delay: i * 0.07, attack: 0.004 });
       });
     },
+    heartRestore() {
+      this._tone(523.25, { type: 'sine', dur: 0.3, vol: 0.11, attack: 0.006 });
+      this._tone(783.99, { type: 'sine', dur: 0.42, vol: 0.1, delay: 0.1, attack: 0.006 });
+      this._tone(1046.5, { type: 'triangle', dur: 0.36, vol: 0.05, delay: 0.19, attack: 0.006 });
+    },
     decoyWarn() {
       this._tone(880, { type: 'sine', dur: 0.09, vol: 0.06, attack: 0.004 });
       this._tone(880, { type: 'sine', dur: 0.09, vol: 0.06, delay: 0.12, attack: 0.004 });
@@ -667,6 +683,7 @@
     lastSwitchAt: -99,
     lastSwitchColor: -1,
     waves: [],
+    latePending: [],
     particles: [],
     floaters: [],
     ripples: [],
@@ -762,12 +779,12 @@
       const a1 = rand(0, TAU);
       const dir = Math.random() < 0.5 ? -1 : 1;
       const a2 = a1 + dir * rand(0.9, 2.2);
-      const gap = rand(0.42, 0.48);
+      const gap = rand(0.52, 0.60);
       items.push(mkItem(t, c1, travel, a1, { kind: 'pair' }));
       items.push(mkItem(t + gap, c2, travel, a2, { kind: 'pair' }));
       lastColor = c2; lastAngle = a2; duration = gap;
     } else if (kind === 'triple') {
-      const gap = rand(0.42, 0.46);
+      const gap = rand(0.55, 0.62);
       const dir = Math.random() < 0.5 ? -1 : 1;
       const a = rand(0, TAU);
       let prev = prevColor;
@@ -779,7 +796,7 @@
       }
       lastColor = prev; duration = gap * 2;
     } else if (kind === 'quad') {
-      const gap = rand(0.40, 0.44);
+      const gap = rand(0.50, 0.58);
       const dir = Math.random() < 0.5 ? -1 : 1;
       const a = rand(0, TAU);
       let prev = prevColor;
@@ -796,10 +813,14 @@
       const a = rand(0, TAU);
       const spawnAt = t - travel;
       const w = mkItem(t, c1, travel, a, { kind: 'decoy', arc: 0.18 });
+      // Shift late enough that the player always keeps DECOY_REACT seconds of
+      // read time after the colour flips (never earlier than 34% of the flight).
+      const switchAt = Math.max(spawnAt + travel * 0.34, t - DECOY_REACT);
+      const warnAt = Math.max(spawnAt + travel * 0.08, switchAt - DECOY_WARN_LEAD);
       w.decoy = {
         toColor: c2,
-        warnAt: spawnAt + travel * 0.24,
-        switchAt: spawnAt + travel * 0.48,
+        warnAt: warnAt,
+        switchAt: switchAt,
         switched: false,
         warned: false,
       };
@@ -819,14 +840,14 @@
     const items = [];
     let prevColor = -1, prevAngle = null;
 
-    // ---- Stage 1 · AWAKENING (0:00 – 0:45) — one wave every 1.4 s, 3 colours ----
+    // ---- Stage 1 · AWAKENING (0:00 – 0:45) — one wave every 1.85 s, 3 colours ----
     {
-      const first = 2.7, step = 1.4, last = 43.0;
+      const first = 3.2, step = 1.85, last = 43.0;
       const n = Math.floor((last - first) / step) + 1;
       for (let i = 0; i < n; i++) {
         const tm = first + i * step;
         const k = clamp(tm / STAGE1_END);
-        const travel = lerp(1.68, 1.36, k);
+        const travel = lerp(2.10, 1.70, k);
         let c;
         if (i === 0) c = 0; else if (i === 1) c = 1; else if (i === 2) c = 2;
         else c = pickColor([0, 1, 2], prevColor, 0.10);
@@ -836,13 +857,13 @@
       }
     }
 
-    // ---- Stage 2 · TEMPEST (0:45 – 1:40) — 4th colour, twins, decoys, 1.0→0.8 s ----
+    // ---- Stage 2 · TEMPEST (0:45 – 1:40) — 4th colour, twins, decoys, 1.32→1.00 s ----
     {
       let tm = 47.6, idx = 0;
       while (tm <= 98.3) {
         const rel = tm - STAGE1_END;
         const k = clamp(rel / (STAGE2_END - STAGE1_END));
-        const travel = lerp(1.30, 1.05, k);
+        const travel = lerp(1.62, 1.31, k);
         let kind = 'single';
         if (idx >= 2) {
           const r = Math.random();
@@ -854,7 +875,7 @@
         if (lastHit > 99.25) break;
         for (let i = 0; i < pat.items.length; i++) items.push(pat.items[i]);
         prevColor = pat.lastColor; prevAngle = pat.lastAngle;
-        const gap = lerp(1.06, 0.80, k);
+        const gap = lerp(1.32, 1.00, k);
         tm += pat.duration + gap;
         idx++;
       }
@@ -872,7 +893,7 @@
         if (jumped) continue;
         const rel = tm - STAGE2_END;
         const k = clamp(rel / (FINAL_AT - STAGE2_END));
-        const travel = lerp(0.96, 0.78, k);
+        const travel = lerp(1.20, 0.975, k);
         const r = Math.random();
         let kind;
         if (idx === 0) kind = 'pair';
@@ -892,7 +913,7 @@
         if (lastHit > 148.6) break;
         for (let i = 0; i < pat.items.length; i++) items.push(pat.items[i]);
         prevColor = pat.lastColor; prevAngle = pat.lastAngle;
-        tm += pat.duration + lerp(0.74, 0.58, k);
+        tm += pat.duration + lerp(0.92, 0.72, k);
         idx++;
       }
     }
@@ -942,7 +963,7 @@
     G.pulseUnlocked = false; G.pulseUsedThisStage = false;
     G.pulseActiveUntil = 0; G.pulseFreezeUntil = 0; G.pulseFx = null;
     G.activeColor = 0; G.unlocked = 3; G.lastSwitchAt = -99; G.lastSwitchColor = -1;
-    G.waves.length = 0; G.particles.length = 0; G.floaters.length = 0; G.ripples.length = 0;
+    G.waves.length = 0; G.latePending.length = 0; G.particles.length = 0; G.floaters.length = 0; G.ripples.length = 0;
     G.schedule = []; G.spawnCursor = 0; G.nextId = 1;
     G.stageIndex = 0; G.stageStart = 0;
     G.endless = false; G.endlessStart = 0; G.endlessCursor = 0; G.endlessLevel = 1;
@@ -1044,6 +1065,16 @@
     G.stageIndex = idx;
     G.stageStart = G.gameTime;
     G.pulseUsedThisStage = false;
+    // Stage-clear recovery: arriving at Stage 2 or Stage 3 below full hearts
+    // restores +1 heart (never banks more than the maximum).
+    if ((idx === 1 || idx === 2) && G.hearts < G.maxHearts) {
+      G.hearts = Math.min(G.maxHearts, G.hearts + STAGE_HEAL);
+      updateHearts(true);
+      flashHeartsHeal();
+      addFloater(view.cx, view.cy + view.coreR * 2.5, '+' + STAGE_HEAL + ' ♥', 1, 20, 1.6);
+      showToast(t('heartRestored'));
+      audio.heartRestore();
+    }
     if (idx === 1) {
       G.unlocked = 4;
       syncColorButtons(true);
@@ -1075,7 +1106,7 @@
     const color = pickColor([0, 1, 2, 3], G.activeColor, 0);
     G.final = {
       travel, spawnAt: G.gameTime, hitAt: G.gameTime + travel,
-      color, nextSwitchAt: G.gameTime + 0.9, switchEvery: 1.0,
+      color, nextSwitchAt: G.gameTime + 0.9, switchEvery: FINAL_SWITCH_EVERY,
       angle: -Math.PI / 2, flash: 0, switched: 0,
     };
     G.finalIteration++;
@@ -1264,6 +1295,15 @@
     syncColorButtons(false);
     audio.switchColor(i);
     addBurst(view.cx, view.cy, i, { count: 6, power: 0.5 });
+    // Shield-edge grace: a wave that just grazed the core can still be parried
+    // by a colour switch made within SHIELD_GRACE seconds after its impact.
+    for (let k = G.latePending.length - 1; k >= 0; k--) {
+      const p = G.latePending[k];
+      if (p.w.color === i) {
+        G.latePending.splice(k, 1);
+        parrySuccess(p.w, false, p.hx, p.hy);
+      }
+    }
   }
   function cycleColor(dir) {
     if (G.state !== 'playing') return;
@@ -1374,6 +1414,10 @@
       addBurst(hx, hy, w.color, { count: 8, power: 0.8 });
       addFloater(hx, hy - view.S * 0.07, '+' + fmt(pts), w.color, 16, 0.7);
       audio.block(Math.max(1, G.streak), false, w.color);
+    } else if (SHIELD_GRACE > 0) {
+      // Not matched yet — hold the verdict for SHIELD_GRACE seconds so a very
+      // late (but human) colour switch still counts as a Parry.
+      G.latePending.push({ w: w, hx: hx, hy: hy, expiresAt: G.gameTime + SHIELD_GRACE });
     } else {
       missWave(w, hx, hy);
     }
@@ -1506,6 +1550,16 @@
       if (G.gameTime >= w.hitAt) {
         G.waves.splice(i, 1);
         resolveWave(w);
+        if (G.state !== 'playing') return;
+      }
+    }
+
+    // Shield-edge grace: unresolved grazes expire into a miss.
+    for (let i = G.latePending.length - 1; i >= 0; i--) {
+      const p = G.latePending[i];
+      if (G.gameTime >= p.expiresAt) {
+        G.latePending.splice(i, 1);
+        missWave(p.w, p.hx, p.hy);
         if (G.state !== 'playing') return;
       }
     }
@@ -2266,14 +2320,26 @@
     for (let i = 0; i < hearts.length; i++) {
       const h = hearts[i];
       const lost = i >= G.hearts;
-      if (lost && !h.classList.contains('lost')) {
+      const wasLost = h.classList.contains('lost');
+      if (lost && !wasLost) {
         h.classList.add('lost');
         if (animate && !motion.reduced) { h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop'); }
       } else if (!lost) {
-        h.classList.remove('lost');
+        if (wasLost && animate && !motion.reduced) {
+          h.classList.remove('lost');
+          h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop');
+        } else {
+          h.classList.remove('lost');
+        }
       }
     }
     el.hearts.setAttribute('aria-label', t('livesLabel') + ': ' + G.hearts + '/' + G.maxHearts);
+  }
+
+  function flashHeartsHeal() {
+    el.hearts.classList.remove('heal');
+    void el.hearts.offsetWidth;
+    el.hearts.classList.add('heal');
   }
 
   function updatePulseUI(force) {
@@ -2734,6 +2800,7 @@
       streak: G.streak,
       maxStreak: G.maxStreak,
       hearts: G.hearts,
+      maxHearts: G.maxHearts,
       charge: G.charge,
       pulseUnlocked: G.pulseUnlocked,
       pulseUsedThisStage: G.pulseUsedThisStage,
