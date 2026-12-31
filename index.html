@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#05030f">
+  <meta name="description" content="Color Warden — a neon arcade reaction game. Match the colour and sigil to guard the Prism Core. حارس الألوان — لعبة أركيد نيون سريعة.">
+  <meta property="og:title" content="Color Warden · حارس الألوان">
+  <meta property="og:description" content="Match the colour & sigil. Parry the waves. Unleash the Prism Pulse.">
+  <meta property="og:image" content="./og-image.png">
+  <title>حارس الألوان · Color Warden</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/Cairo.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="fonts/Orbitron.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-state="menu">
+
+<!-- ===== SVG icon sprite (inline, no external assets) ===== -->
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <symbol id="ic-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/></symbol>
+  <symbol id="ic-triangle" viewBox="0 0 24 24"><path d="M12 3.6 21.4 19.6H2.6z"/></symbol>
+  <symbol id="ic-diamond" viewBox="0 0 24 24"><path d="M12 2.4 20.6 12 12 21.6 3.4 12z"/></symbol>
+  <symbol id="ic-star" viewBox="0 0 24 24"><path d="M12 1.6l2.8 7.6 7.6 2.8-7.6 2.8L12 22.4l-2.8-7.6L1.6 12l7.6-2.8z"/></symbol>
+  <symbol id="ic-heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.5-9.8-8.6C.5 9.3 2.2 5.5 5.6 5.1c2-.3 3.9.6 5 2.2 1.1-1.6 3-2.5 5-2.2 3.4.4 5.1 4.2 3.4 7.3C19.5 16.5 12 21 12 21z"/></symbol>
+  <symbol id="ic-pause" viewBox="0 0 24 24"><rect x="6" y="4.6" width="4.2" height="14.8" rx="1.4"/><rect x="13.8" y="4.6" width="4.2" height="14.8" rx="1.4"/></symbol>
+  <symbol id="ic-sound" viewBox="0 0 24 24"><path d="M3.5 9.4h3.4L12 5.2v13.6l-5.1-4.2H3.5z"/><path d="M15.4 8.6a5 5 0 0 1 0 6.8M18 6a8.6 8.6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="ic-mute" viewBox="0 0 24 24"><path d="M3.5 9.4h3.4L12 5.2v13.6l-5.1-4.2H3.5z"/><path d="M15.8 9.2l5 5.6M20.8 9.2l-5 5.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="ic-beat" viewBox="0 0 24 24"><path d="M9.2 18.4V6.2l10-2v12.1"/><circle cx="6.7" cy="18.5" r="2.7"/><circle cx="16.7" cy="16.4" r="2.7"/></symbol>
+  <symbol id="ic-spark" viewBox="0 0 24 24"><path d="M12 2.2l2.2 6.6L20.8 11l-6.6 2.2L12 19.8l-2.2-6.6L3.2 11l6.6-2.2z"/><circle cx="19" cy="4.6" r="1.7"/><circle cx="4.8" cy="19.2" r="1.4"/></symbol>
+  <symbol id="ic-lock" viewBox="0 0 24 24"><rect x="5.4" y="10.4" width="13.2" height="9.6" rx="2.3"/><path d="M8.6 10.4V8.1a3.4 3.4 0 0 1 6.8 0v2.3" fill="none" stroke="currentColor" stroke-width="2.1"/></symbol>
+  <symbol id="ic-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.4 12h17.2M12 3.4c2.7 2.6 4 5.6 4 8.6s-1.3 6-4 8.6c-2.7-2.6-4-5.6-4-8.6s1.3-6 4-8.6z" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+</svg>
+
+<div id="app">
+
+  <!-- ===== HUD ===== -->
+  <header id="hud" class="hud" hidden>
+    <div class="hud-left">
+      <div id="hearts" class="hearts" role="img">
+        <svg class="ic heart"><use href="#ic-heart"/></svg>
+        <svg class="ic heart"><use href="#ic-heart"/></svg>
+        <svg class="ic heart"><use href="#ic-heart"/></svg>
+      </div>
+      <div class="stage-pill"><span id="stage-dot" class="stage-dot"></span><span id="stage-label"></span></div>
+    </div>
+    <div class="hud-center">
+      <div class="score-label" data-i18n="score"></div>
+      <div id="score-value" class="score-value">0</div>
+      <div id="combo-badge" class="combo-badge" hidden><span id="combo-num">2</span><span class="combo-word" data-i18n="streak"></span><b id="combo-mult">×1</b></div>
+    </div>
+    <div class="hud-right">
+      <button id="pause-btn" class="icon-btn" type="button"><svg class="ic"><use href="#ic-pause"/></svg></button>
+      <button id="sound-btn" class="icon-btn" type="button"><svg class="ic"><use id="sound-btn-ic" href="#ic-sound"/></svg></button>
+      <button id="lang-btn" class="lang-btn" type="button"><span class="lang-opt" data-lang="ar">AR</span><span class="lang-opt" data-lang="en">EN</span></button>
+    </div>
+  </header>
+
+  <!-- ===== ARENA ===== -->
+  <main id="arena" class="arena">
+    <canvas id="stage" aria-label="Color Warden arena"></canvas>
+    <div id="boss-bar" class="boss-bar" hidden>
+      <div class="boss-top"><span class="boss-name" id="boss-name"></span><span id="boss-hp-text" class="boss-hp-text"></span></div>
+      <div id="boss-pips" class="boss-pips"></div>
+    </div>
+    <div id="banner" class="banner" aria-live="polite">
+      <div class="banner-title" id="banner-title"></div>
+      <div class="banner-sub" id="banner-sub"></div>
+    </div>
+    <div id="toast" class="toast" aria-live="polite"></div>
+    <div class="vignette" aria-hidden="true"></div>
+  </main>
+
+  <!-- ===== CONTROLS ===== -->
+  <footer id="controls" class="controls" hidden>
+    <button id="pulse-btn" class="pulse-btn" type="button">
+      <span class="pulse-fill" id="pulse-fill"></span>
+      <svg class="ic pulse-ic"><use href="#ic-spark"/></svg>
+      <span class="pulse-text"><span data-i18n="pulse"></span> <b id="pulse-state">0%</b></span>
+      <span class="pulse-keys"><kbd>E</kbd><kbd>Shift</kbd></span>
+    </button>
+    <div id="color-row" class="color-row" role="group"></div>
+  </footer>
+
+  <!-- ===== START SCREEN ===== -->
+  <section id="screen-start" class="screen screen-start">
+    <div class="screen-top">
+      <button id="beat-start" class="pill-btn" type="button"><svg class="ic"><use href="#ic-beat"/></svg><span id="beat-start-label"></span></button>
+      <button id="sound-start" class="icon-btn" type="button"><svg class="ic"><use id="sound-start-ic" href="#ic-sound"/></svg></button>
+      <button id="lang-start" class="lang-btn" type="button"><span class="lang-opt" data-lang="ar">AR</span><span class="lang-opt" data-lang="en">EN</span></button>
+    </div>
+    <div class="start-card">
+      <div class="emblem" aria-hidden="true">
+        <svg viewBox="0 0 120 120">
+          <defs>
+            <radialGradient id="egCore" cx="38%" cy="30%" r="78%">
+              <stop offset="0" stop-color="#ffffff"/><stop offset=".42" stop-color="#9fefff"/><stop offset="1" stop-color="#5a4bff"/>
+            </radialGradient>
+            <linearGradient id="egRing" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#2fe6ff"/><stop offset=".5" stop-color="#ffd23f"/><stop offset="1" stop-color="#c08bff"/>
+            </linearGradient>
+          </defs>
+          <circle class="emblem-dash" cx="60" cy="60" r="52" fill="none" stroke="url(#egRing)" stroke-width="2" stroke-dasharray="3 8" opacity=".8"/>
+          <circle cx="60" cy="60" r="38" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="8"/>
+          <circle cx="60" cy="60" r="38" fill="none" stroke="url(#egRing)" stroke-width="2.6" opacity=".95"/>
+          <circle cx="60" cy="60" r="22" fill="url(#egCore)"/>
+          <path d="M60 49.5l9.2 5.3v10.4L60 70.5l-9.2-5.3V54.8z" fill="rgba(7,4,26,.82)"/>
+          <g transform="translate(60 12)"><circle r="6" fill="#2fe6ff"/></g>
+          <g transform="translate(108 60)"><path d="M0 -6.4 6.2 5.6 -6.2 5.6z" fill="#ff5f7e"/></g>
+          <g transform="translate(60 108)"><path d="M0 -7 6.6 0 0 7 -6.6 0z" fill="#ffd23f"/></g>
+          <g transform="translate(12 60)"><path d="M0 -7.2 2.2 -2.2 7.2 0 2.2 2.2 0 7.2 -2.2 2.2 -7.2 0 -2.2 -2.2z" fill="#c08bff"/></g>
+        </svg>
+      </div>
+      <div class="kicker" data-i18n="kicker"></div>
+      <h1 class="title" data-i18n="title"></h1>
+      <div class="title-sub" data-i18n="titleSub"></div>
+      <div class="howto">
+        <span class="mini-sigils" aria-hidden="true">
+          <svg style="color:#2fe6ff"><use href="#ic-circle"/></svg>
+          <svg style="color:#ff5f7e"><use href="#ic-triangle"/></svg>
+          <svg style="color:#ffd23f"><use href="#ic-diamond"/></svg>
+          <svg style="color:#c08bff"><use href="#ic-star"/></svg>
+        </span>
+        <span class="howto-text" data-i18n="howto"></span>
+      </div>
+      <div class="best-row"><svg class="ic star-ic"><use href="#ic-star"/></svg><span data-i18n="best"></span><b id="start-best">0</b></div>
+      <button id="play-btn" class="primary-btn" type="button"><span data-i18n="startPlay"></span><span class="play-arrow">▶</span></button>
+      <div class="hints" data-i18n="startHints"></div>
+    </div>
+  </section>
+
+  <!-- ===== PAUSE SCREEN ===== -->
+  <section id="screen-pause" class="screen screen-center" hidden>
+    <div class="panel panel-small">
+      <h2 class="panel-title" data-i18n="paused"></h2>
+      <div id="pause-stats" class="pause-stats"></div>
+      <button id="resume-btn" class="primary-btn" type="button"><span data-i18n="resume"></span></button>
+      <div class="row-2">
+        <button id="restart-btn" class="ghost-btn" type="button"><span data-i18n="restart"></span></button>
+        <button id="quit-btn" class="ghost-btn" type="button"><span data-i18n="quit"></span></button>
+      </div>
+      <div class="pause-settings">
+        <button id="beat-pause" class="pill-btn" type="button"><svg class="ic"><use href="#ic-beat"/></svg><span id="beat-pause-label"></span></button>
+        <button id="sound-pause" class="pill-btn" type="button"><svg class="ic"><use id="sound-pause-ic" href="#ic-sound"/></svg><span id="sound-pause-label"></span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== GAME OVER SCREEN ===== -->
+  <section id="screen-gameover" class="screen screen-center" hidden>
+    <div class="panel panel-over">
+      <div id="newbest" class="newbest" data-i18n="newBest" hidden></div>
+      <h2 class="panel-title" data-i18n="gameOverTitle"></h2>
+      <div class="final-score-label" data-i18n="statScore"></div>
+      <div id="final-score" class="final-score">0</div>
+      <div class="stats-grid">
+        <div class="stat"><span class="stat-k" data-i18n="statStage"></span><span class="stat-v" id="stat-stage"></span></div>
+        <div class="stat"><span class="stat-k" data-i18n="statBestCombo"></span><span class="stat-v" id="stat-combo"></span></div>
+        <div class="stat"><span class="stat-k" data-i18n="statPerfect"></span><span class="stat-v" id="stat-perfect"></span></div>
+        <div class="stat"><span class="stat-k" data-i18n="statParried"></span><span class="stat-v" id="stat-parried"></span></div>
+        <div class="stat"><span class="stat-k" data-i18n="statTime"></span><span class="stat-v" id="stat-time"></span></div>
+        <div class="stat"><span class="stat-k" data-i18n="statMisses"></span><span class="stat-v" id="stat-misses"></span></div>
+      </div>
+      <div class="board">
+        <div class="board-title" data-i18n="leaderboardTitle"></div>
+        <ol id="board-list" class="board-list"></ol>
+      </div>
+      <div class="gameover-actions">
+        <button id="again-btn" class="primary-btn" type="button"><span data-i18n="playAgain"></span></button>
+        <button id="continue-btn" class="ghost-btn" type="button" hidden><span data-i18n="continueEndless"></span></button>
+        <button id="share-btn" class="ghost-btn" type="button"><span id="share-label" data-i18n="shareScore"></span></button>
+      </div>
+    </div>
+  </section>
+
+</div>
+<script src="game.js"></script>
+</body>
+</html>
