@@ -77,6 +77,13 @@ Booth Mode was implemented with **JetBrains Junie (Junie Lite), free tier**.
 
 ---
 
+## Documentation
+
+- [`METHODOLOGY.md`](METHODOLOGY.md) — the approach, how Color Warden solves the Category 3 (Event Mini Game) brief, and the JetBrains tooling explanation.
+- [`AI_SHOWCASE.md`](AI_SHOWCASE.md) — the AI-powered workflow story: how JetBrains Junie CLI (Junie Lite) built Booth Mode alongside the earlier Claude/Muse-assisted base game.
+
+---
+
 ## Run it locally
 
 The whole game is a static site — **no build step, no dependencies, no network calls** (fonts are bundled).
@@ -102,6 +109,9 @@ python3 -m http.server 8080
 ├─ tests/            Node built-in tests for Booth Mode helpers
 ├─ scripts/build.js  offline static-asset and JavaScript syntax verification
 ├─ package.json      npm test / npm run build scripts (zero dependencies)
+├─ .junie/AGENTS.md  project guidelines used by JetBrains Junie
+├─ METHODOLOGY.md    approach + JetBrains tooling explanation
+├─ AI_SHOWCASE.md    AI-powered workflow story
 ├─ favicon.svg
 ├─ og-image.png      1200×630 social card
 ├─ fonts/            Cairo + Orbitron (variable TTF) + SIL OFL licences
