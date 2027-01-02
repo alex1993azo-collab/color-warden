@@ -127,7 +127,66 @@
       </div>
       <div class="best-row"><svg class="ic star-ic"><use href="#ic-star"/></svg><span data-i18n="best"></span><b id="start-best">0</b></div>
       <button id="play-btn" class="primary-btn" type="button"><span data-i18n="startPlay"></span><span class="play-arrow">▶</span></button>
+      <button id="booth-mode-btn" class="booth-menu-btn" type="button"><span data-i18n="boothMode"></span><span class="booth-menu-hint" data-i18n="boothModeHint"></span></button>
       <div class="hints" data-i18n="startHints"></div>
+    </div>
+  </section>
+
+  <!-- ===== EVENT BOOTH ATTRACT SCREEN ===== -->
+  <section id="booth-attract" class="booth-screen booth-attract" hidden data-i18n-aria="boothScreenAttract">
+    <button id="booth-exit-attract" class="booth-exit ghost-btn" type="button" data-i18n="boothExit"></button>
+    <div class="booth-main">
+      <div class="booth-brand">
+        <div class="booth-emblem" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><linearGradient id="booth-crystal-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a9f8ff"/><stop offset=".5" stop-color="#58cfff"/><stop offset="1" stop-color="#a58bff"/></linearGradient></defs><circle class="booth-orbit" cx="60" cy="60" r="53" fill="none"/><circle cx="60" cy="60" r="39" fill="none"/><path class="booth-crystal" d="M60 31 83 48v25L60 91 37 73V48z"/><circle cx="60" cy="60" r="8"/></svg></div>
+        <div class="booth-kicker" data-i18n="boothKicker"></div>
+        <h1 class="booth-title" data-i18n="title"></h1>
+        <div class="booth-title-ar" data-i18n="titleSub"></div>
+      </div>
+      <button id="booth-start-prompt" class="booth-start-prompt" type="button">
+        <span class="booth-prompt-dot" aria-hidden="true"></span><span data-i18n="boothTapToStart"></span>
+      </button>
+      <div class="booth-controls" data-i18n-aria="boothControlsLabel">
+        <span class="booth-control"><span class="mini-sigils" aria-hidden="true"><svg style="color:#2fe6ff"><use href="#ic-circle"/></svg><svg style="color:#ff5f7e"><use href="#ic-triangle"/></svg><svg style="color:#ffd23f"><use href="#ic-diamond"/></svg><svg style="color:#c08bff"><use href="#ic-star"/></svg></span><b data-i18n="boothTapSigil"></b></span>
+        <span class="booth-control"><kbd>1–4</kbd><b data-i18n="boothKeys"></b></span>
+        <span class="booth-control"><kbd data-i18n="boothSpaceKey"></kbd><b data-i18n="boothCycle"></b></span>
+        <span class="booth-control"><kbd>E</kbd><b data-i18n="boothPulse"></b></span>
+        <span class="booth-control"><kbd>P</kbd><b data-i18n="boothPause"></b></span>
+      </div>
+    </div>
+    <div class="booth-board-wrap">
+      <div class="booth-board-title"><span class="booth-live-dot" aria-hidden="true"></span><span data-i18n="boothLeaderboard"></span></div>
+      <div class="booth-board-head" aria-hidden="true"><span data-i18n="boothRank"></span><span data-i18n="boothInitials"></span><span data-i18n="boothScore"></span><span data-i18n="boothStageTime"></span></div>
+      <ol id="booth-attract-list" class="booth-score-list"></ol>
+    </div>
+  </section>
+
+  <!-- ===== EVENT BOOTH RESULT / INITIALS ===== -->
+  <section id="booth-result" class="booth-screen booth-result" hidden data-i18n-aria="boothScreenResult">
+    <button id="booth-exit-result" class="booth-exit ghost-btn" type="button" data-i18n="boothExit"></button>
+    <div class="booth-result-card">
+      <div class="booth-kicker" data-i18n="boothRunComplete"></div>
+      <h2 id="booth-result-title" class="booth-result-title"></h2>
+      <div class="booth-result-score-label" data-i18n="statScore"></div>
+      <div id="booth-result-score" class="booth-result-score">0</div>
+      <div id="booth-initial-entry" class="booth-initial-entry">
+        <div class="booth-initial-prompt" data-i18n="boothEnterInitials"></div>
+        <div class="booth-initials" dir="ltr">
+          <label><span class="sr-only" data-i18n="boothInitial1"></span><input class="booth-initial" maxlength="1" inputmode="text" autocomplete="off" autocapitalize="characters" data-i18n-aria="boothInitial1"></label>
+          <label><span class="sr-only" data-i18n="boothInitial2"></span><input class="booth-initial" maxlength="1" inputmode="text" autocomplete="off" autocapitalize="characters" data-i18n-aria="boothInitial2"></label>
+          <label><span class="sr-only" data-i18n="boothInitial3"></span><input class="booth-initial" maxlength="1" inputmode="text" autocomplete="off" autocapitalize="characters" data-i18n-aria="boothInitial3"></label>
+        </div>
+        <button id="booth-save-btn" class="primary-btn booth-save-btn" type="button" data-i18n="boothSave"></button>
+      </div>
+      <div id="booth-waiting" class="booth-waiting" hidden>
+        <div class="booth-saved" data-i18n="boothSaved"></div>
+        <button id="booth-again-btn" class="primary-btn" type="button" data-i18n="playAgain"></button>
+        <div class="booth-tap-again" data-i18n="boothTapAgain"></div>
+      </div>
+    </div>
+    <div class="booth-board-wrap booth-result-board">
+      <div class="booth-board-title"><span class="booth-live-dot" aria-hidden="true"></span><span data-i18n="boothLeaderboard"></span></div>
+      <div class="booth-board-head" aria-hidden="true"><span data-i18n="boothRank"></span><span data-i18n="boothInitials"></span><span data-i18n="boothScore"></span><span data-i18n="boothStageTime"></span></div>
+      <ol id="booth-result-list" class="booth-score-list"></ol>
     </div>
   </section>
 
@@ -145,6 +204,7 @@
         <button id="beat-pause" class="pill-btn" type="button"><svg class="ic"><use href="#ic-beat"/></svg><span id="beat-pause-label"></span></button>
         <button id="sound-pause" class="pill-btn" type="button"><svg class="ic"><use id="sound-pause-ic" href="#ic-sound"/></svg><span id="sound-pause-label"></span></button>
       </div>
+      <button id="booth-exit-pause" class="ghost-btn booth-pause-exit" type="button" data-i18n="boothExit"></button>
     </div>
   </section>
 
@@ -176,6 +236,7 @@
   </section>
 
 </div>
+<script src="booth-core.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

@@ -1,5 +1,9 @@
 # Color Warden · حارس الألوان
 
+> **Cloud9 × JetBrains — Category 3: Event Mini Game**
+>
+> Color Warden is an open-source Arabic/English browser game, originally created for **Chroma Awards Season 2** and now presented for **Cloud9 × JetBrains — Category 3: Event Mini Game**. Its new Booth Mode was built with **JetBrains Junie (Junie Lite), free tier**.
+
 > A neon arcade reaction game — **match the colour & sigil, parry the waves, unleash the Spectrum Pulse.**
 
 **Play now:** https://alex1993azo-collab.github.io/color-warden/ · [العربية](https://alex1993azo-collab.github.io/color-warden/?lang=ar) · [English](https://alex1993azo-collab.github.io/color-warden/?lang=en)
@@ -55,10 +59,21 @@ After victory, **Continue: Endless** keeps your score and throws mixed triple/qu
 - **Instant AR/EN switching** — Arabic (RTL) / English (LTR), live even mid-run; default follows the browser language (`?lang=` overrides).
 - **Canvas 2D neon/space presentation** — parallax starfield, polar grid that breathes with the beat, glowing prismatic core, crescent waves with prominent sigil badges, approach-timing rings, decoy warning halo, particles/shards, ripples, hit-stop, screen shake, shockwave.
 - **100 % synthesised audio (Web Audio API)** — pentatonic parry notes that climb with the streak and change timbre per colour, perfect-parry chords, decoy warning/shift, pulse sweep, stage stings, victory/game-over motifs and an optional procedural beat (BPM rises per stage). Mute + Beat toggles persist in `localStorage`.
-- **Complete screens** — animated start screen, HUD (hearts, stage pill, score, streak/multiplier badge, pulse button, Final Wave countdown), pause (auto-pauses when the tab hides), Victory / Run Complete card with stats, **local top-5 leaderboard**, **Copy Share Score** button.
+- **Complete screens** — animated start screen, HUD (hearts, stage pill, score, streak/multiplier badge, pulse button, Final Wave countdown), pause (auto-pauses when the tab hides), Victory / Run Complete card with stats, **local top-5 normal leaderboard**, **Copy Share Score** button.
+- **Booth Mode** — a projector-ready attract screen, tap-to-start controls, separate **Top 10 local leaderboard**, three-character initials, and automatic idle return for arcade/event kiosks.
 - **Performance & responsiveness** — `requestAnimationFrame` with clamped `deltaTime`, devicePixelRatio-aware canvas (capped ×2), tuned for **360×640, 390×844, 844×390 and 1280×720+**.
 - **Accessibility** — sigil shapes + luminance + audio timbre per colour; `prefers-reduced-motion` respected (fewer particles, no shake/hit-stop, no drifting/rotation); ARIA labels; keyboard playable; large touch targets.
 - **Offline & private** — zero external requests, no analytics, no accounts; everything (fonts, SVG icons, audio) is local.
+
+---
+
+## Booth Mode · وضع المنصّة
+
+Booth Mode turns the game into an event-kiosk experience with a large attract screen, quick control legend, and a live local Top 10. Enter it with the **Booth Mode** button on the start screen or open the game with `?booth=1` (for example `/?booth=1&lang=en` or `/?booth=1&lang=ar`). The normal menu remains the default unless Booth Mode is explicitly selected.
+
+Players start with a tap/click or `Enter` / `Space`, then enter **three A–Z / 0–9 initials** at the end of a run. Booth scores are stored offline in their own `localStorage` key (`colorwarden.booth.scores.v1`), sorted by score and then earliest submission, and limited to ten rows. If no initials are entered, the score is saved as `AAA`. After **20 seconds without pointer, touch, or keyboard input** on the result screen, Booth Mode returns to the attract screen; any unsaved result is saved first. Use **Exit Booth** to return to the normal menu.
+
+Booth Mode was implemented with **JetBrains Junie (Junie Lite), free tier**.
 
 ---
 
@@ -72,6 +87,8 @@ python3 -m http.server 8080
 # then open:
 #   http://localhost:8080/?lang=ar   (العربية, RTL)
 #   http://localhost:8080/?lang=en   (English, LTR)
+#   http://localhost:8080/?booth=1   (Booth Mode)
+#   http://localhost:8080/?booth=1&lang=ar   (Booth Mode, Arabic)
 #   http://localhost:8080/           (auto: English browsers → EN, otherwise AR)
 ```
 
@@ -81,6 +98,10 @@ python3 -m http.server 8080
 ├─ index.html        markup + inline SVG icon sprite + screens
 ├─ style.css         responsive neon UI, AR/RTL aware, reduced-motion rules
 ├─ game.js           all game logic, scheduler, renderer, audio engine, UI, i18n
+├─ booth-core.js     pure Booth Mode leaderboard and initials helpers (UMD)
+├─ tests/            Node built-in tests for Booth Mode helpers
+├─ scripts/build.js  offline static-asset and JavaScript syntax verification
+├─ package.json      npm test / npm run build scripts (zero dependencies)
 ├─ favicon.svg
 ├─ og-image.png      1200×630 social card
 ├─ fonts/            Cairo + Orbitron (variable TTF) + SIL OFL licences

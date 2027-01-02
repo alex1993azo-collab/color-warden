@@ -186,6 +186,34 @@
       colorYellow: 'أصفر',
       colorGreen: 'أخضر',
       locked: 'مقفل',
+      boothMode: 'وضع المنصّة',
+      boothModeHint: 'للأركيد والفعاليات',
+      boothKicker: 'وضع الفعاليات · تحدَّ أصدقاءك',
+      boothTapToStart: 'اضغط للبدء',
+      boothTapSigil: 'المس الرمز',
+      boothKeys: 'مفاتيح الألوان',
+      boothSpaceKey: 'مسافة',
+      boothCycle: 'تبديل اللون',
+      boothPulse: 'نبضة الطيف',
+      boothPause: 'إيقاف مؤقت',
+      boothExit: 'الخروج من وضع المنصّة',
+      boothLeaderboard: 'أفضل 10 نتائج محلية',
+      boothRank: 'الترتيب',
+      boothInitials: 'الأحرف',
+      boothScore: 'النقاط',
+      boothStageTime: 'المرحلة / الوقت',
+      boothEmpty: 'لا نتائج محفوظة بعد — كن الأول!',
+      boothRunComplete: 'انتهى التحدي',
+      boothEnterInitials: 'أدخل 3 أحرف لعرض نتيجتك',
+      boothInitial1: 'الحرف الأول',
+      boothInitial2: 'الحرف الثاني',
+      boothInitial3: 'الحرف الثالث',
+      boothSave: 'حفظ النتيجة',
+      boothSaved: 'حُفظت النتيجة في لوحة الصدارة المحلية',
+      boothTapAgain: 'المس في أي مكان أو اختر العب مجددًا',
+      boothScreenAttract: 'شاشة جذب وضع المنصّة',
+      boothScreenResult: 'نتيجة الجولة في وضع المنصّة',
+      boothControlsLabel: 'عناصر التحكم',
     },
     en: {
       dir: 'ltr',
@@ -262,6 +290,34 @@
       colorYellow: 'Yellow',
       colorGreen: 'Green',
       locked: 'Locked',
+      boothMode: 'Booth Mode',
+      boothModeHint: 'For arcade kiosks & events',
+      boothKicker: 'ARCADE EVENT MODE · CHALLENGE YOUR CREW',
+      boothTapToStart: 'TAP TO START',
+      boothTapSigil: 'Tap a sigil',
+      boothKeys: 'colour keys',
+      boothSpaceKey: 'Space',
+      boothCycle: 'cycle colour',
+      boothPulse: 'Spectrum Pulse',
+      boothPause: 'pause',
+      boothExit: 'Exit Booth',
+      boothLeaderboard: 'Top 10 Local Leaderboard',
+      boothRank: 'RANK',
+      boothInitials: 'TAG',
+      boothScore: 'SCORE',
+      boothStageTime: 'STAGE / TIME',
+      boothEmpty: 'No saved scores yet — set the first record!',
+      boothRunComplete: 'RUN COMPLETE',
+      boothEnterInitials: 'Enter 3 initials for the leaderboard',
+      boothInitial1: 'First initial',
+      boothInitial2: 'Second initial',
+      boothInitial3: 'Third initial',
+      boothSave: 'Save score',
+      boothSaved: 'Score saved to the local leaderboard',
+      boothTapAgain: 'Tap anywhere or choose Play again',
+      boothScreenAttract: 'Booth attract screen',
+      boothScreenResult: 'Booth run result',
+      boothControlsLabel: 'Controls',
     },
   };
 
@@ -316,6 +372,21 @@
     screenStart: $('#screen-start'),
     screenPause: $('#screen-pause'),
     screenGameover: $('#screen-gameover'),
+    boothModeBtn: $('#booth-mode-btn'),
+    boothAttract: $('#booth-attract'),
+    boothResult: $('#booth-result'),
+    boothAttractList: $('#booth-attract-list'),
+    boothResultList: $('#booth-result-list'),
+    boothResultTitle: $('#booth-result-title'),
+    boothResultScore: $('#booth-result-score'),
+    boothInitialEntry: $('#booth-initial-entry'),
+    boothInitials: Array.from(document.querySelectorAll('.booth-initial')),
+    boothSaveBtn: $('#booth-save-btn'),
+    boothWaiting: $('#booth-waiting'),
+    boothAgainBtn: $('#booth-again-btn'),
+    boothStartPrompt: $('#booth-start-prompt'),
+    boothExitAttract: $('#booth-exit-attract'),
+    boothExitResult: $('#booth-exit-result'),
     beatStart: $('#beat-start'),
     beatStartLabel: $('#beat-start-label'),
     soundStart: $('#sound-start'),
@@ -348,6 +419,14 @@
     shareLabel: $('#share-label'),
   };
   const ctx = el.canvas.getContext('2d');
+
+  const BoothCore = window.BoothCore;
+  let boothActive = false;
+  let boothScreen = 'off'; // off | attract | playing | result
+  let boothLastActivityAt = 0;
+  let boothPendingEntry = null;
+  let boothSavedRunId = null;
+  let boothScores = BoothCore ? BoothCore.loadBoothScores() : [];
 
   // Reduced-motion preference
   const motion = { reduced: false };
@@ -1024,6 +1103,12 @@
   function startGame() {
     audio.unlock();
     audio.click();
+    if (boothActive) {
+      boothScreen = 'playing';
+      boothLastActivityAt = 0;
+      boothPendingEntry = null;
+      boothSavedRunId = null;
+    }
     resetRun();
     G.state = 'playing';
     G.schedule = buildRunSchedule();
@@ -1049,6 +1134,10 @@
   }
 
   function goMenu() {
+    if (boothActive) {
+      returnToBoothAttract();
+      return;
+    }
     audio.stopBeat();
     resetRun();
     G.state = 'menu';
@@ -1220,10 +1309,15 @@
     G.lastEntry = entry;
     G.lastWon = !!won;
     G.lastIsNewBest = isNewBest;
-    renderResultScreen();
     updateStartBest();
     document.body.dataset.state = won ? 'victory' : 'gameover';
-    showOnlyScreen(el.screenGameover);
+    if (boothActive) {
+      boothPendingEntry = entry;
+      showBoothRunResult();
+    } else {
+      renderResultScreen();
+      showOnlyScreen(el.screenGameover);
+    }
   }
 
   function continueEndless() {
@@ -2498,13 +2592,173 @@
   }
 
   function showOnlyScreen(screen) {
-    const screens = [el.screenStart, el.screenPause, el.screenGameover];
+    const screens = [el.screenStart, el.screenPause, el.screenGameover, el.boothAttract, el.boothResult];
     for (let i = 0; i < screens.length; i++) screens[i].hidden = screens[i] !== screen;
   }
   function hideScreens() {
     el.screenStart.hidden = true;
     el.screenPause.hidden = true;
     el.screenGameover.hidden = true;
+    el.boothAttract.hidden = true;
+    el.boothResult.hidden = true;
+  }
+
+  function isBoothRequested() {
+    try { return new URLSearchParams(location.search).get('booth') === '1'; } catch (e) { return false; }
+  }
+
+  function renderBoothScoreList(listElement, highlightId) {
+    const scores = BoothCore ? BoothCore.loadBoothScores() : boothScores;
+    boothScores = scores;
+    listElement.textContent = '';
+    if (!scores.length) {
+      const empty = document.createElement('li');
+      empty.className = 'booth-empty';
+      empty.textContent = t('boothEmpty');
+      listElement.appendChild(empty);
+      return;
+    }
+    for (let i = 0; i < scores.length; i++) {
+      const score = scores[i];
+      const row = document.createElement('li');
+      row.className = 'booth-score-row' + (score.id === highlightId ? ' me' : '');
+      const rank = document.createElement('span');
+      rank.className = 'booth-rank';
+      rank.textContent = '#' + (i + 1);
+      const initials = document.createElement('span');
+      initials.className = 'booth-tag';
+      initials.textContent = score.initials;
+      const points = document.createElement('span');
+      points.className = 'booth-points';
+      points.textContent = fmt(score.score);
+      const reached = document.createElement('span');
+      reached.className = 'booth-reached';
+      reached.textContent = entryStageLabel(score) + ' · ' + fmtTime(score.time);
+      row.append(rank, initials, points, reached);
+      listElement.appendChild(row);
+    }
+  }
+
+  function renderBoothBoards(highlightId) {
+    renderBoothScoreList(el.boothAttractList, highlightId);
+    renderBoothScoreList(el.boothResultList, highlightId);
+  }
+
+  function clearBoothInitials() {
+    for (let i = 0; i < el.boothInitials.length; i++) el.boothInitials[i].value = '';
+    updateBoothSaveAvailability();
+  }
+
+  function boothInitialValue() {
+    let value = '';
+    for (let i = 0; i < el.boothInitials.length; i++) value += el.boothInitials[i].value;
+    return BoothCore ? BoothCore.sanitizeInitials(value) : value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3);
+  }
+
+  function updateBoothSaveAvailability() {
+    if (!el.boothSaveBtn) return;
+    const value = boothInitialValue();
+    const empty = el.boothInitials.every((input) => !input.value);
+    el.boothSaveBtn.disabled = !(empty || value.length === 3);
+  }
+
+  function showBoothRunResult() {
+    boothScreen = 'result';
+    boothSavedRunId = null;
+    boothLastActivityAt = performance.now();
+    el.hud.hidden = true;
+    el.controls.hidden = true;
+    el.bossBar.hidden = true;
+    el.boothResultTitle.textContent = t(G.lastWon ? 'victoryTitle' : 'gameOverTitle');
+    el.boothResultScore.textContent = fmt(boothPendingEntry.score);
+    el.boothInitialEntry.hidden = false;
+    el.boothWaiting.hidden = true;
+    clearBoothInitials();
+    renderBoothBoards(null);
+    showOnlyScreen(el.boothResult);
+  }
+
+  function saveBoothEntry(initials) {
+    const result = boothPendingEntry;
+    if (!boothActive || !result || boothSavedRunId === result.id || !BoothCore) return false;
+    const entry = {
+      id: result.id,
+      initials: BoothCore.initialsOrDefault(initials),
+      score: result.score,
+      stageIndex: result.stageIndex,
+      endless: result.endless,
+      endlessLevel: result.endlessLevel,
+      reachedFinal: result.reachedFinal,
+      won: result.won,
+      time: result.time,
+      date: Date.now(),
+    };
+    boothScores = BoothCore.addBoothScore(boothScores, entry);
+    BoothCore.saveBoothScores(undefined, boothScores);
+    boothSavedRunId = result.id;
+    el.boothInitialEntry.hidden = true;
+    el.boothWaiting.hidden = false;
+    boothLastActivityAt = performance.now();
+    renderBoothBoards(entry.id);
+    return true;
+  }
+
+  function returnToBoothAttract() {
+    if (!boothActive) return;
+    audio.stopBeat();
+    resetRun();
+    G.state = 'menu';
+    document.body.dataset.state = 'menu';
+    el.hud.hidden = true;
+    el.controls.hidden = true;
+    syncColorButtons(false);
+    updateHearts(false);
+    updateStartBest();
+    boothPendingEntry = null;
+    boothSavedRunId = null;
+    boothLastActivityAt = 0;
+    clearBoothInitials();
+    renderBoothBoards(null);
+    showOnlyScreen(el.boothAttract);
+    boothScreen = 'attract';
+  }
+
+  function enterBoothMode() {
+    boothActive = true;
+    document.body.classList.add('booth-mode');
+    returnToBoothAttract();
+  }
+
+  function exitBoothMode() {
+    if (!boothActive) return;
+    boothActive = false;
+    boothScreen = 'off';
+    boothPendingEntry = null;
+    boothLastActivityAt = 0;
+    document.body.classList.remove('booth-mode');
+    el.boothAttract.hidden = true;
+    el.boothResult.hidden = true;
+    try {
+      const url = new URL(location.href);
+      url.searchParams.delete('booth');
+      if (window.history && typeof window.history.replaceState === 'function') {
+        window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+      }
+    } catch (e) { /* URL/history may be unavailable in restricted browsers */ }
+    goMenu();
+  }
+
+  function noteBoothActivity() {
+    if (boothActive && boothScreen === 'result') boothLastActivityAt = performance.now();
+  }
+
+  function updateBoothIdle(nowMs) {
+    if (!boothActive || boothScreen !== 'result' || !boothLastActivityAt || !BoothCore) return;
+    if (!BoothCore.shouldAutoReturn(nowMs - boothLastActivityAt)) return;
+    if (boothPendingEntry && boothSavedRunId !== boothPendingEntry.id) {
+      saveBoothEntry(boothInitialValue());
+    }
+    returnToBoothAttract();
   }
 
   function updateStartBest() {
@@ -2625,6 +2879,11 @@
       const key = nodes[i].getAttribute('data-i18n');
       if (l[key] !== undefined) nodes[i].textContent = l[key];
     }
+    const ariaNodes = document.querySelectorAll('[data-i18n-aria]');
+    for (let i = 0; i < ariaNodes.length; i++) {
+      const key = ariaNodes[i].getAttribute('data-i18n-aria');
+      if (l[key] !== undefined) ariaNodes[i].setAttribute('aria-label', l[key]);
+    }
     // reset HUD text caches so they re-render in the new language
     G.hud.stageTxt = ''; G.hud.pulseText = ''; G.hud.pulseCls = ''; G.hud.pulseFill = -1;
     G.hud.multTxt = ''; G.hud.multCls = ''; G.hud.finalName = ''; G.hud.finalTxt = '';
@@ -2637,6 +2896,12 @@
     updatePulseUI(true);
     if (G.state === 'paused') renderPauseStats();
     if (G.state === 'gameover' || G.state === 'victory') renderResultScreen();
+    if (boothActive) {
+      if (boothScreen === 'result' && boothPendingEntry) {
+        el.boothResultTitle.textContent = t(G.lastWon ? 'victoryTitle' : 'gameOverTitle');
+      }
+      renderBoothBoards(boothSavedRunId);
+    }
   }
 
   function focusGame() {
@@ -2652,6 +2917,54 @@
 
   // Play / start
   el.playBtn.addEventListener('click', () => startGame());
+  el.boothModeBtn.addEventListener('click', () => enterBoothMode());
+  el.boothAttract.addEventListener('click', (e) => {
+    if (e.target && e.target.closest && e.target.closest('#booth-exit-attract')) return;
+    if (boothActive && boothScreen === 'attract') startGame();
+  });
+  el.boothExitAttract.addEventListener('click', (e) => { e.stopPropagation(); exitBoothMode(); });
+  el.boothExitResult.addEventListener('click', () => exitBoothMode());
+  $('#booth-exit-pause').addEventListener('click', () => exitBoothMode());
+  el.boothResult.addEventListener('click', (e) => {
+    if (e.target && e.target.closest && e.target.closest('#booth-exit-result')) return;
+    if (boothActive && boothScreen === 'result' && !el.boothWaiting.hidden) startGame();
+  });
+  el.boothSaveBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!el.boothSaveBtn.disabled) saveBoothEntry(boothInitialValue());
+  });
+  el.boothAgainBtn.addEventListener('click', () => startGame());
+
+  for (let i = 0; i < el.boothInitials.length; i++) {
+    const input = el.boothInitials[i];
+    input.addEventListener('input', () => {
+      const clean = BoothCore.sanitizeInitials(input.value);
+      input.value = clean.slice(0, 1);
+      for (let offset = 1; offset < clean.length && i + offset < el.boothInitials.length; offset++) {
+        el.boothInitials[i + offset].value = clean[offset];
+      }
+      if (input.value && i < el.boothInitials.length - 1) el.boothInitials[i + 1].focus();
+      updateBoothSaveAvailability();
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !input.value && i > 0) {
+        e.preventDefault();
+        el.boothInitials[i - 1].value = '';
+        el.boothInitials[i - 1].focus();
+        updateBoothSaveAvailability();
+      }
+    });
+    input.addEventListener('paste', (e) => {
+      e.preventDefault();
+      const pasted = BoothCore.sanitizeInitials(e.clipboardData ? e.clipboardData.getData('text') : '');
+      for (let offset = 0; offset < pasted.length && i + offset < el.boothInitials.length; offset++) {
+        el.boothInitials[i + offset].value = pasted[offset];
+      }
+      const next = Math.min(i + pasted.length, el.boothInitials.length - 1);
+      el.boothInitials[next].focus();
+      updateBoothSaveAvailability();
+    });
+  }
 
   // Pause
   el.pauseBtn.addEventListener('click', () => { audio.unlock(); audio.click(); pauseGame(); });
@@ -2686,11 +2999,24 @@
   // Keyboard
   window.addEventListener('keydown', (e) => {
     const k = e.key;
+    noteBoothActivity();
     if (e.repeat) {
       if (k === ' ' || k === 'ArrowLeft' || k === 'ArrowRight' || k === 'ArrowUp' || k === 'ArrowDown') e.preventDefault();
       return;
     }
     audio.unlock();
+    if (boothActive && boothScreen === 'attract' && (k === 'Enter' || k === ' ')) {
+      e.preventDefault();
+      startGame();
+      return;
+    }
+    if (boothActive && boothScreen === 'result') {
+      if (k === 'Enter') {
+        e.preventDefault();
+        if (!el.boothSaveBtn.disabled) saveBoothEntry(boothInitialValue());
+      }
+      return;
+    }
     if (G.state === 'playing') {
       if (k >= '1' && k <= '4') { e.preventDefault(); setColor(parseInt(k, 10) - 1); return; }
       if (k === ' ' || k === 'ArrowRight' || k === 'ArrowDown') { e.preventDefault(); cycleColor(1); return; }
@@ -2706,6 +3032,9 @@
       }
     }
   });
+
+  document.addEventListener('pointerdown', noteBoothActivity, true);
+  document.addEventListener('touchstart', noteBoothActivity, { capture: true, passive: true });
 
   // Auto-pause when the tab loses visibility
   document.addEventListener('visibilitychange', () => {
@@ -2744,6 +3073,7 @@
     updateBannerToast(T);
     render(T);
     updateHudUI(rawDt);
+    updateBoothIdle(nowMs);
     requestAnimationFrame(frame);
   }
 
@@ -2760,6 +3090,7 @@
     updateHearts(false);
     updateStartBest();
     showOnlyScreen(el.screenStart);
+    if (isBoothRequested()) enterBoothMode();
     if (window.ResizeObserver) {
       // one extra pass once fonts/layout settle
       setTimeout(resizeCanvas, 60);
